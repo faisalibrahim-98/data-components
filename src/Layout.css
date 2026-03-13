@@ -1,0 +1,8 @@
+.layout-menu {
+  flex: 1;
+}
+
+.layout-content {
+  display: flex;
+  justify-content: center;
+}
