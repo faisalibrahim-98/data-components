@@ -1,0 +1,22 @@
+.t-wrapper {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.t-card .ant-card-body {
+  max-height: 386px;
+  overflow-y: auto;
+  margin-bottom: 1px;
+}
+
+.t-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+}

@@ -10,6 +10,7 @@ import { useState } from 'react';
 // To fix: If a column has sorted option selected and is removed then sorting stays. Remove it.
 // Think about dyanmaic objects.
 // Think about using a mock api to get data.
+// Fix styling
 
 interface GridProps {
   data: Product[];
