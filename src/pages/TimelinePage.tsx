@@ -16,9 +16,7 @@ const TimelinePage = () => {
   const [alert, setAlert] = useState<AlertProps>();
   const [form] = Form.useForm<EventType>();
 
-  const showModal = (): void => {
-    setIsModalOpen(true);
-  };
+  const showModal = (): void => setIsModalOpen(true);
 
   const handleOk = async (): Promise<void> => {
     try {
@@ -35,10 +33,9 @@ const TimelinePage = () => {
       };
 
       setEvents((prev) => [...prev, newEvent]);
-      setAlert({ type: 'success', title: 'Event saved successfully.' });
+      setAlert({ type: 'success', title: 'Event successfully added' });
 
       form.resetFields();
-      setIsModalOpen(false);
     } catch (error: unknown) {
       const formError = error as FormValidationError;
       setAlert({ type: 'error', title: formError.message });
