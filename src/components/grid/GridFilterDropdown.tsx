@@ -32,7 +32,7 @@ const GridFilterDropdown = ({
   const onClickClose = (): void => close();
 
   return (
-    <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
+    <div style={{ padding: 10 }} onKeyDown={(e) => e.stopPropagation()}>
       <Input
         ref={inputRef}
         placeholder="Search..."
