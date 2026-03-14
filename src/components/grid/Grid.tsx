@@ -1,15 +1,18 @@
 import { getColumnSearchProps } from '@/components/grid/GridColumnFilters';
 import GridColumnSelect from '@/components/grid/GridColumnSelect';
+import { capitalize, stringSorter } from '@/utils/gridUtilities';
 import GridHeaderTitle from '@/components/grid/GridHeaderTitle';
 import { Space, Table, type TablePaginationConfig } from 'antd';
 import type { EventType } from '@/interfaces/eventInterfaces';
-import { capitalize, stringSorter } from '@/utils/gridUtilities';
 import Text from 'antd/es/typography/Text';
 import { useState } from 'react';
 
 // To fix: If a column has sorted option selected and is removed then sorting stays. Remove it.
 // Make Events state common between grid and timelines.
+// Maybe use redux.
 // Fix styling
+// Go over all the code.
+// Think about optimisation.
 
 interface GridProps {
   data: EventType[];
