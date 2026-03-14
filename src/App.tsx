@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import TimelinePage from '@/pages/TimelinePage';
-import { FormPage } from '@/pages/FormPage';
 import { GridPage } from '@/pages/GridPage';
+import FormPage from '@/pages/FormPage';
 import Layout from '@/Layout';
 import '@/App.css';
 
