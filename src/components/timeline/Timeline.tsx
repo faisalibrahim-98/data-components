@@ -7,9 +7,10 @@ import '@/components/timeline/Timeline.css';
 
 interface TimelineProps {
   data: EventType[];
+  editEvent: (event: EventType) => void;
 }
 
-const Timeline = ({ data }: TimelineProps) => {
+const Timeline = ({ data, editEvent }: TimelineProps) => {
   const groupedEvents = useMemo(() => groupEventsByDay(data), [data]);
 
   const [focusedGroupIndex, setFocusedGroupIndex] = useState<number>(0);
@@ -122,6 +123,7 @@ const Timeline = ({ data }: TimelineProps) => {
                         onFocus={() => setFocus(groupIndex, itemIndex)}
                         onKeyDown={handleKeyDown}
                         setRef={(element) => setItemRef(element, groupIndex, itemIndex)}
+                        onEdit={editEvent}
                       />
                     )
                   };

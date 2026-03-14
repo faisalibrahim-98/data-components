@@ -1,5 +1,6 @@
 import type { EventType } from '@/interfaces/eventInterfaces';
 import '@/components/timeline/TimelineEventItem.css';
+import { EditOutlined } from '@ant-design/icons';
 import { Typography } from 'antd';
 import React from 'react';
 
@@ -11,6 +12,7 @@ interface TimelineEventItemProps {
   onFocus: () => void;
   onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
   setRef: (element: HTMLButtonElement | null) => void;
+  onEdit: (event: EventType) => void;
 }
 
 const TimelineEventItem = ({
@@ -18,7 +20,8 @@ const TimelineEventItem = ({
   isFocused,
   onFocus,
   onKeyDown,
-  setRef
+  setRef,
+  onEdit
 }: TimelineEventItemProps) => {
   return (
     <button
@@ -29,6 +32,13 @@ const TimelineEventItem = ({
       className={`t-event-button ${isFocused ? 't-event-button-active' : ''}`}
       aria-current={isFocused ? 'true' : undefined}
       aria-label={`${event.time}, ${event.title}, ${event.location}`}>
+      <EditOutlined
+        className="tei-edit"
+        onClick={(eventObject) => {
+          eventObject.stopPropagation();
+          onEdit(event);
+        }}
+      />
       <div className="t-event-content">
         <Text strong>{event.time}</Text>
         <Text strong>{event.title}</Text>

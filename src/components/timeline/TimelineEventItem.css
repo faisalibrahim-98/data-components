@@ -26,3 +26,14 @@
 .t-event-description {
   margin-bottom: 0;
 }
+
+.tei-edit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px;
+  border-radius: 4px;
+  &:hover {
+    background-color: #eeeeee;
+  }
+}

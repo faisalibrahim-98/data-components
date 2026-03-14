@@ -13,46 +13,83 @@ const { Title, Text } = Typography;
 const TimelinePage = () => {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [events, setEvents] = useState<EventType[]>(mockEventsData);
+  const [selectedEvent, setSelectedEvent] = useState<EventType | undefined>();
   const [alert, setAlert] = useState<AlertProps>();
   const [form] = Form.useForm<EventType>();
+  const [modalTile, setModalTitle] = useState<string>('Add Event');
 
-  const showModal = (): void => setIsModalOpen(true);
+  const handleAddEvent = () => {
+    setModalTitle('Add Event');
+    setSelectedEvent(undefined);
+    setIsModalOpen(true);
+  };
+
+  const handleEditEvent = (event: EventType) => {
+    setModalTitle('Edit Event');
+    setSelectedEvent(event);
+
+    form.setFieldsValue({
+      title: event.title,
+      date: event.date,
+      time: event.time,
+      location: event.location,
+      description: event.description
+    });
+
+    setIsModalOpen(true);
+  };
+
+  const handleCancel = (): void => {
+    form.resetFields();
+    setSelectedEvent(undefined);
+    setIsModalOpen(false);
+    setTimeout(() => setAlert(undefined), 3000);
+  };
 
   const handleOk = async (): Promise<void> => {
     try {
       const values = await form.validateFields();
-      const lastItemID = mockEventsData.at(-1)?.id ?? '';
 
-      const newEvent = {
-        id: generateNextEventId(lastItemID),
-        title: values.title,
-        date: values.date ?? '',
-        time: values.time ?? '',
-        location: values.location ?? '',
-        description: values.description ?? ''
-      };
+      if (selectedEvent) {
+        setEvents((previousEvents) =>
+          previousEvents.map((event) =>
+            event.id === selectedEvent.id
+              ? {
+                  ...event,
+                  ...values
+                }
+              : event
+          )
+        );
+        setAlert({ type: 'success', title: 'Event successfully updated' });
+      } else {
+        const lastItemID = mockEventsData.at(-1)?.id ?? '';
 
-      setEvents((prev) => [...prev, newEvent]);
-      setAlert({ type: 'success', title: 'Event successfully added' });
+        const newEvent = {
+          id: generateNextEventId(lastItemID),
+          title: values.title,
+          date: values.date ?? '',
+          time: values.time ?? '',
+          location: values.location ?? '',
+          description: values.description ?? ''
+        };
 
-      form.resetFields();
+        setEvents((prev) => [...prev, newEvent]);
+        setAlert({ type: 'success', title: 'Event successfully added' });
+      }
+
+      handleCancel();
     } catch (error: unknown) {
       const formError = error as FormValidationError;
-      setAlert({ type: 'error', title: formError.message });
 
       const firstField = formError.errorFields[0].name;
       if (firstField) form.scrollToField(firstField, { focus: true });
     }
   };
 
-  const handleCancel = (): void => {
-    form.resetFields();
-    setIsModalOpen(false);
-    setAlert(undefined);
-  };
-
   return (
     <div className="tp-wrapper">
+      {alert ? <Alert className="tp-alert" type={alert.type} title={alert.title} showIcon /> : null}
       <Title>Project Timeline</Title>
 
       <Flex justify="space-between">
@@ -64,23 +101,20 @@ const TimelinePage = () => {
           <Text type="secondary">Use Up and Down to move between events within a day.</Text>
         </Space>
         <Space orientation="vertical">
-          <Button type="primary" onClick={showModal}>
+          <Button type="primary" onClick={handleAddEvent}>
             New Event
           </Button>
         </Space>
       </Flex>
 
-      <Timeline data={events} />
+      <Timeline data={events} editEvent={handleEditEvent} />
 
       <Modal
-        title="Add / Edit Event"
+        title={modalTile}
         closable={{ 'aria-label': 'Custom Close Button' }}
         open={isModalOpen}
         onOk={handleOk}
         onCancel={handleCancel}>
-        {alert ? (
-          <Alert className="tp-alert" type={alert.type} title={alert.title} showIcon />
-        ) : null}
         <EventForm form={form} />
       </Modal>
     </div>
