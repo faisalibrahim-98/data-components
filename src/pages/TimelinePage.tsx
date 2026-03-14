@@ -1,4 +1,4 @@
-import { Button, Flex, Space, Typography, Modal, Form, type AlertProps, Alert } from 'antd';
+import { Button, Modal, Form, type AlertProps, Alert, Card } from 'antd';
 import type { FormValidationError } from '@/interfaces/formInterfaces';
 import type { EventType } from '@/interfaces/eventInterfaces';
 import { addEvent, updateEvent } from '@/store/event.slice';
@@ -7,10 +7,9 @@ import EventForm from '@/components/eventForm/EventForm';
 import { useEventsData } from '@/hooks/useEventsData';
 import Timeline from '@/components/timeline/Timeline';
 import { useAppDispatch } from '@/store/hooks';
+import Title from 'antd/es/typography/Title';
 import '@/pages/TimelinePage.css';
 import { useState } from 'react';
-
-const { Title, Text } = Typography;
 
 const TimelinePage = () => {
   const dispatch = useAppDispatch();
@@ -83,25 +82,19 @@ const TimelinePage = () => {
 
   return (
     <div className="tp-wrapper">
-      {alert ? <Alert className="tp-alert" type={alert.type} title={alert.title} showIcon /> : null}
-      <Title>Project Timeline</Title>
+      <Card className="tp-card">
+        <Title className="tp-title">Timeline Page</Title>
 
-      <Flex justify="space-between">
-        <Space orientation="vertical">
-          <Text type="secondary">
-            Use Left and Right arrow keys to move from an event within a day to the next or prev
-            one.
-          </Text>
-          <Text type="secondary">Use Up and Down to move between events within a day.</Text>
-        </Space>
-        <Space orientation="vertical">
+        <div className="tp-bar">
           <Button type="primary" onClick={handleAddEvent}>
             New Event
           </Button>
-        </Space>
-      </Flex>
+        </div>
 
-      {!isLoading && !isError ? <Timeline data={events} editEvent={handleEditEvent} /> : null}
+        {!isLoading && !isError ? <Timeline data={events} editEvent={handleEditEvent} /> : null}
+      </Card>
+
+      {alert ? <Alert className="tp-alert" type={alert.type} title={alert.title} showIcon /> : null}
 
       <Modal
         title={modalTile}

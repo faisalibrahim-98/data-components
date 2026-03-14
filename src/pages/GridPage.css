@@ -3,5 +3,9 @@
 }
 
 .gp-card {
-    background-color: #ddd;
+    background-color: #e6e6e6;
+}
+
+.gp-title {
+  margin-top: 0px;
 }

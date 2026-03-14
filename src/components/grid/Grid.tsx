@@ -2,9 +2,9 @@ import { getColumnSearchProps } from '@/components/grid/GridColumnFilters';
 import GridColumnSelect from '@/components/grid/GridColumnSelect';
 import { capitalize, stringSorter } from '@/utils/gridUtilities';
 import GridHeaderTitle from '@/components/grid/GridHeaderTitle';
-import { Space, Table, type TablePaginationConfig } from 'antd';
 import type { EventType } from '@/interfaces/eventInterfaces';
-import Text from 'antd/es/typography/Text';
+import { Table, type TablePaginationConfig } from 'antd';
+import '@/components/grid/Grid.css';
 import { useState } from 'react';
 
 // To fix: If a column has sorted option selected and is removed then sorting stays. Remove it.
@@ -47,16 +47,14 @@ const Grid = ({ data, isLoading }: GridProps) => {
   const columns = createColumnConfig(data, hiddenColumns);
 
   return (
-    <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
-      <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-        <Text strong>Grid</Text>
-
+    <div className="g-wrapper">
+      <div className="g-bar">
         <GridColumnSelect
           columns={columns}
           hiddenColumns={hiddenColumns}
           setHiddenColumns={setHiddenColumns}
         />
-      </Space>
+      </div>
 
       <Table<EventType>
         rowKey={(record) => record.id}
@@ -76,7 +74,7 @@ const Grid = ({ data, isLoading }: GridProps) => {
           }
         }}
       />
-    </Space>
+    </div>
   );
 };
 

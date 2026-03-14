@@ -2,6 +2,19 @@
   padding: 8px;
 }
 
+.tp-card {
+  background-color: #e6e6e6;
+}
+
+.tp-bar {
+  display: flex;
+  justify-content: end;
+}
+
+.tp-title {
+  margin-top: 0px;
+}
+
 .tp-alert {
   margin-bottom: 8px;
   position: absolute;

@@ -54,7 +54,7 @@ export const isValidIndex = (index: number, max: number): boolean => {
 
 export const generateNextEventId = (lastItem: string): string => {
   const lastId = lastItem.split('-')[1];
-  const newId = lastId + 1;
+  const newId = Number(lastId) + 1;
 
   return `evt-${newId}`;
 };
