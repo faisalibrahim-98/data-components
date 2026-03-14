@@ -35,7 +35,7 @@ const Layout = ({ children }: LayoutProps) => {
         <Menu
           theme="dark"
           mode="horizontal"
-          defaultSelectedKeys={[`${location.pathname}`]}
+          selectedKeys={[location.pathname]}
           items={navItems}
           className="layout-menu"
         />
