@@ -1,5 +1,5 @@
 export interface TimelineEvent {
-  id: string;
+  id?: string;
   title: string;
   description: string;
   date: string;

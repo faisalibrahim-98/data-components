@@ -1,181 +1,133 @@
-import type { ErrorField, FormEvent } from '@/interfaces/eventFromInterfaces';
-import '@/components/eventForm/EventForm.css';
-import { useRef, useState } from 'react';
-import {
-  type AlertProps,
-  type FormProps,
-  type InputRef,
-  Typography,
-  Button,
-  Alert,
-  Card,
-  Form,
-  Input,
-  Space
-} from 'antd';
+import type { EventType, FieldConfig } from '@/interfaces/eventInterfaces';
+import { Form, Input, type FormInstance } from 'antd';
+import { isValidDate } from '@/utils/formUtilities';
 
-const { Title, Text } = Typography;
 const { Item: FormItem } = Form;
+const { TextArea } = Input;
 
-export default function EventForm() {
-  const [form] = Form.useForm();
-  const [alert, setAlert] = useState<AlertProps>();
+interface EventFormProps {
+  form: FormInstance<EventType>;
+}
 
-  const titleInputRef = useRef<InputRef>(null);
-  const dateInputRef = useRef<InputRef>(null);
-  const timeInputRef = useRef<InputRef>(null);
-  const locationInputRef = useRef<InputRef>(null);
-
-  const focusFirstInvalidField = (errorFields: ErrorField[]): void => {
-    const firstFieldName = errorFields[0]?.name?.[0];
-
-    if (firstFieldName === 'title') {
-      titleInputRef.current?.focus?.();
-      return;
+/**
+ * EventForm
+ *
+ * Renders a reusable event form using Ant Design's Form component.
+ * The form fields are generated dynamically from a configuration array (`fields`),
+ * allowing the form structure to remain declarative and easy to maintain.
+ *
+ * Supported field types:
+ * - Text inputs (e.g., title, location)
+ * - Date input
+ * - Time input
+ * - Textarea (description)
+ *
+ * Validation rules are defined per field using Ant Design Form rules.
+ * A custom validator is applied to the `date` field to ensure the value
+ * passes the `isValidDate` utility check.
+ *
+ * The form instance is provided by the parent component so that submission,
+ * validation, and state management (e.g., inside a modal) can be controlled externally.
+ *
+ * @component
+ *
+ * @param {EventFormProps} props - Component props
+ * @param {FormInstance<EventType>} props.form - Ant Design form instance used to control the form state and validation
+ */
+export default function EventForm({ form }: EventFormProps) {
+  /**
+   * Configuration describing how each form field should render.
+   * This allows fields to be defined declaratively rather than
+   * writing repetitive Form.Item blocks.
+   */
+  const fields: FieldConfig[] = [
+    {
+      label: 'Title',
+      name: 'title',
+      rules: [
+        {
+          required: true,
+          message: 'Title is required'
+        }
+      ],
+      placeholder: 'Enter event title',
+      maxLength: 100,
+      type: 'input',
+      inputType: 'text'
+    },
+    {
+      label: 'Date',
+      name: 'date',
+      rules: [
+        {
+          validator: async (_, value) => {
+            if (!value) return;
+            if (!isValidDate(value)) throw new Error('Please enter a valid date');
+          }
+        }
+      ],
+      type: 'input',
+      inputType: 'date'
+    },
+    {
+      label: 'Time',
+      name: 'time',
+      rules: [],
+      type: 'input',
+      inputType: 'time'
+    },
+    {
+      label: 'Location',
+      name: 'location',
+      rules: [
+        {
+          max: 150,
+          message: 'Location must be 150 characters or less'
+        }
+      ],
+      placeholder: 'Enter event location',
+      maxLength: 150,
+      type: 'input',
+      inputType: 'text'
+    },
+    {
+      label: 'Description',
+      name: 'description',
+      rules: [
+        {
+          max: 200,
+          message: 'Description must be 200 characters or less'
+        }
+      ],
+      placeholder: 'Enter event description',
+      type: 'textarea',
+      rows: 6
     }
-
-    if (firstFieldName === 'date') {
-      dateInputRef.current?.focus?.();
-      return;
-    }
-
-    if (firstFieldName === 'time') {
-      timeInputRef.current?.focus?.();
-      return;
-    }
-
-    if (firstFieldName === 'location') {
-      locationInputRef.current?.focus?.();
-    }
-  };
-
-  const isValidDate = (value: string) => {
-    if (!value) return false;
-
-    const parsedDate = new Date(value);
-    return !Number.isNaN(parsedDate.getTime());
-  };
-
-  const isValidTime = (value: string) => {
-    if (!value) return false;
-
-    return /^([01]\d|2[0-3]):([0-5]\d)$/.test(value);
-  };
-
-  const handleFinish: FormProps<FormEvent>['onFinish'] = (values) => {
-    const payload = {
-      title: values.title.trim(),
-      date: values.date,
-      time: values.time,
-      location: values.location?.trim() || '',
-      description: values.description?.trim() || ''
-    };
-
-    console.log('Saved event:', payload);
-
-    setAlert({ type: 'success', title: 'Event saved successfully.' });
-    form.resetFields();
-    titleInputRef.current?.focus?.();
-  };
-
-  const handleFinishFailed: FormProps<FormEvent>['onFinishFailed'] = (errorInfo) => {
-    setAlert({ type: 'error', title: 'Plase fill all required fields' });
-    focusFirstInvalidField(errorInfo.errorFields);
-  };
-
-  const handleCancel = () => {
-    form.resetFields();
-    setAlert(undefined);
-    titleInputRef.current?.focus?.();
-  };
+  ];
 
   return (
-    <Card>
-      {alert ? <Alert type={alert.type} title={alert.title} showIcon /> : null}
-
-      <Title>Add / Edit Event</Title>
-      <Text type="secondary">Fill in the event details below.</Text>
-
-      <Form
-        form={form}
-        layout="vertical"
-        requiredMark
-        onFinish={handleFinish}
-        onFinishFailed={handleFinishFailed}>
-        <FormItem
-          label="Title"
-          name="title"
-          rules={[
-            {
-              required: true,
-              message: 'Title is required'
-            }
-          ]}>
-          <Input ref={titleInputRef} placeholder="Enter event title" maxLength={100} />
+    <Form form={form} layout="vertical" requiredMark>
+      {fields.map((field) => (
+        <FormItem<EventType>
+          key={String(field.name)}
+          label={field.label}
+          name={field.name}
+          rules={field.rules}>
+          {field.type === 'textarea' ? (
+            <TextArea
+              placeholder={field.placeholder}
+              rows={field.rows}
+              maxLength={field.maxLength}
+            />
+          ) : (
+            <Input
+              type={field.inputType}
+              placeholder={field.placeholder}
+              maxLength={field.maxLength}
+            />
+          )}
         </FormItem>
-
-        <FormItem
-          label="Date"
-          name="date"
-          rules={[
-            {
-              validator: async (_, value) => {
-                if (!value) return;
-                if (!isValidDate(value)) throw new Error('Please enter a valid date');
-              }
-            }
-          ]}>
-          <Input ref={dateInputRef} type="date" />
-        </FormItem>
-
-        <FormItem
-          label="Time"
-          name="time"
-          rules={[
-            {
-              validator: async (_, value) => {
-                if (!value) return;
-                if (!isValidTime(value)) throw new Error('Please enter a valid time');
-              }
-            }
-          ]}>
-          <Input ref={timeInputRef} type="time" />
-        </FormItem>
-
-        <FormItem
-          label="Location"
-          name="location"
-          rules={[
-            {
-              max: 150,
-              message: 'Location must be 150 characters or less'
-            }
-          ]}>
-          <Input ref={locationInputRef} placeholder="Enter event location" maxLength={150} />
-        </FormItem>
-
-        <FormItem
-          label="Description"
-          name="description"
-          rules={[
-            {
-              max: 200,
-              message: 'Description must be 200 characters or less'
-            }
-          ]}>
-          <Input.TextArea placeholder="Enter event description" rows={6} />
-        </FormItem>
-
-        <FormItem className="ef-actions">
-          <Space>
-            <Button onClick={handleCancel}>Cancel</Button>
-
-            <Button type="primary" htmlType="submit">
-              Save
-            </Button>
-          </Space>
-        </FormItem>
-      </Form>
-    </Card>
+      ))}
+    </Form>
   );
 }

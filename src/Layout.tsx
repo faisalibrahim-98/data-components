@@ -23,10 +23,6 @@ const Layout = ({ children }: LayoutProps) => {
     {
       key: 'timeline-link',
       label: <NavLink to="/timeline">Timeline</NavLink>
-    },
-    {
-      key: 'form-link',
-      label: <NavLink to="/form">Form</NavLink>
     }
   ];
 
