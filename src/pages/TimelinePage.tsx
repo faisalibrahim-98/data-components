@@ -2,8 +2,8 @@ import { Button, Flex, Space, Typography, Modal, Form, type AlertProps, Alert } 
 import type { FormValidationError } from '@/interfaces/formInterfaces';
 import type { EventType } from '@/interfaces/eventInterfaces';
 import EventForm from '@/components/eventForm/EventForm';
-import { mockTimelineData } from '@/data/timelineData';
 import Timeline from '@/components/timeline/Timeline';
+import { mockEventsData } from '@/data/mockData';
 import '@/pages/TimelinePage.css';
 import { useState } from 'react';
 
@@ -71,7 +71,7 @@ const TimelinePage = () => {
         </Space>
       </Flex>
 
-      <Timeline data={mockTimelineData} />
+      <Timeline data={mockEventsData} />
 
       <Modal
         title="Add / Edit Event"

@@ -19,3 +19,8 @@ export interface FieldConfig {
   inputType?: 'text' | 'date' | 'time';
   rows?: number;
 }
+
+export interface GroupedEventType {
+  day: string;
+  events: EventType[];
+}
