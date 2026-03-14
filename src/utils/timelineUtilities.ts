@@ -1,4 +1,4 @@
-import type { GroupedTimeline, TimelineEvent } from '@/interfaces/timelineInterfaces';
+import type { EventType, GroupedEventType } from '@/interfaces/eventInterfaces';
 
 export const formatDayLabel = (dateString: string): string => {
   const date = new Date(dateString);
@@ -10,10 +10,10 @@ export const formatDayLabel = (dateString: string): string => {
   }).format(date);
 };
 
-export const sortEvents = (events: TimelineEvent[]): TimelineEvent[] => {
+export const sortEvents = (events: EventType[]): EventType[] => {
   const eventsCopy = [...events];
 
-  const sortFunction = (a: TimelineEvent, b: TimelineEvent) => {
+  const sortFunction = (a: EventType, b: EventType) => {
     const aDateTime = new Date(`${a.date}T${a.time}`);
     const bDateTime = new Date(`${b.date}T${b.time}`);
     return aDateTime.getTime() - bDateTime.getTime();
@@ -22,8 +22,8 @@ export const sortEvents = (events: TimelineEvent[]): TimelineEvent[] => {
   return eventsCopy.sort(sortFunction);
 };
 
-export const groupEventsByDay = (events: TimelineEvent[]): GroupedTimeline[] => {
-  const grouped = new Map<string, TimelineEvent[]>();
+export const groupEventsByDay = (events: EventType[]): GroupedEventType[] => {
+  const grouped = new Map<string, EventType[]>();
 
   for (const event of events) {
     if (!grouped.has(event.date)) grouped.set(event.date, []);
@@ -34,11 +34,11 @@ export const groupEventsByDay = (events: TimelineEvent[]): GroupedTimeline[] => 
   const groupedArrayCopy = [...grouped.entries()];
 
   const sortFunction = (
-    [firstDay]: [string, TimelineEvent[]],
-    [secondDay]: [string, TimelineEvent[]]
+    [firstDay]: [string, EventType[]],
+    [secondDay]: [string, EventType[]]
   ): number => new Date(firstDay).getTime() - new Date(secondDay).getTime();
 
-  const mapperFunction = ([day, events]: [string, TimelineEvent[]]): GroupedTimeline => {
+  const mapperFunction = ([day, events]: [string, EventType[]]): GroupedEventType => {
     return {
       day,
       events: sortEvents(events)

@@ -1,4 +1,4 @@
-import type { TimelineEvent } from '@/interfaces/timelineInterfaces';
+import type { EventType } from '@/interfaces/eventInterfaces';
 import '@/components/timeline/TimelineEventItem.css';
 import { Typography } from 'antd';
 import React from 'react';
@@ -6,7 +6,7 @@ import React from 'react';
 const { Text, Paragraph } = Typography;
 
 interface TimelineEventItemProps {
-  event: TimelineEvent;
+  event: EventType;
   isFocused: boolean;
   onFocus: () => void;
   onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void;

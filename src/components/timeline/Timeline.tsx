@@ -1,23 +1,23 @@
 import { formatDayLabel, groupEventsByDay, isValidIndex } from '@/utils/timelineUtilities';
 import TimelineEventItem from '@/components/timeline/TimelineEventItem';
-import type { TimelineEvent } from '@/interfaces/timelineInterfaces';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import type { EventType } from '@/interfaces/eventInterfaces';
 import { Card, Col, Row, Timeline as TimelineAnt } from 'antd';
 import '@/components/timeline/Timeline.css';
 
 interface TimelineProps {
-  data: TimelineEvent[];
+  data: EventType[];
 }
 
 const Timeline = ({ data }: TimelineProps) => {
-  const groupedTimeline = useMemo(() => groupEventsByDay(data), [data]);
+  const groupedEvents = useMemo(() => groupEventsByDay(data), [data]);
 
   const [focusedGroupIndex, setFocusedGroupIndex] = useState<number>(0);
   const [focusedItemIndex, setFocusedItemIndex] = useState<number>(0);
 
   const itemRefs = useRef<(HTMLButtonElement | null)[][]>([]);
 
-  const currentGroup = groupedTimeline[focusedGroupIndex];
+  const currentGroup = groupedEvents[focusedGroupIndex];
   const currentItem = currentGroup?.events[focusedItemIndex];
 
   const announcement =
@@ -37,13 +37,13 @@ const Timeline = ({ data }: TimelineProps) => {
   };
 
   const moveToGroup = (nextGroupIndex: number): void => {
-    if (!groupedTimeline.length) return;
+    if (!groupedEvents.length) return;
 
-    const maxGroupIndex = groupedTimeline.length - 1;
+    const maxGroupIndex = groupedEvents.length - 1;
 
     if (!isValidIndex(nextGroupIndex, maxGroupIndex)) return;
 
-    const maxItemIndex = groupedTimeline[nextGroupIndex].events.length - 1;
+    const maxItemIndex = groupedEvents[nextGroupIndex].events.length - 1;
     let nextItemIndex = focusedItemIndex;
 
     if (!isValidIndex(nextItemIndex, maxItemIndex)) {
@@ -103,21 +103,21 @@ const Timeline = ({ data }: TimelineProps) => {
       </div>
 
       <Row gutter={[16, 16]}>
-        {groupedTimeline.map((group, groupIndex) => (
+        {groupedEvents.map((group, groupIndex) => (
           <Col xs={24} md={12} lg={8} key={group.day}>
             <Card
               className="t-card"
               title={formatDayLabel(group.day)}
               aria-label={`Events for ${formatDayLabel(group.day)}`}>
               <TimelineAnt
-                items={group.events.map((timelineEvent, itemIndex) => {
+                items={group.events.map((event, itemIndex) => {
                   const isFocused =
                     focusedGroupIndex === groupIndex && focusedItemIndex === itemIndex;
 
                   return {
                     content: (
                       <TimelineEventItem
-                        event={timelineEvent}
+                        event={event}
                         isFocused={isFocused}
                         onFocus={() => setFocus(groupIndex, itemIndex)}
                         onKeyDown={handleKeyDown}
