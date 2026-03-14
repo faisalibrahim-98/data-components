@@ -1,5 +1,6 @@
 import { Button, Flex, Space, Typography, Modal, Form, type AlertProps, Alert } from 'antd';
 import type { FormValidationError } from '@/interfaces/formInterfaces';
+import { generateNextEventId } from '@/utils/timelineUtilities';
 import type { EventType } from '@/interfaces/eventInterfaces';
 import EventForm from '@/components/eventForm/EventForm';
 import Timeline from '@/components/timeline/Timeline';
@@ -10,7 +11,8 @@ import { useState } from 'react';
 const { Title, Text } = Typography;
 
 const TimelinePage = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [events, setEvents] = useState<EventType[]>(mockEventsData);
   const [alert, setAlert] = useState<AlertProps>();
   const [form] = Form.useForm<EventType>();
 
@@ -21,25 +23,25 @@ const TimelinePage = () => {
   const handleOk = async (): Promise<void> => {
     try {
       const values = await form.validateFields();
+      const lastItemID = mockEventsData.at(-1)?.id ?? '';
 
-      const payload = {
+      const newEvent = {
+        id: generateNextEventId(lastItemID),
         title: values.title,
-        date: values.date,
-        time: values.time,
-        location: values.location,
-        description: values.description
+        date: values.date ?? '',
+        time: values.time ?? '',
+        location: values.location ?? '',
+        description: values.description ?? ''
       };
 
-      console.log('Saved event:', payload);
+      setEvents((prev) => [...prev, newEvent]);
       setAlert({ type: 'success', title: 'Event saved successfully.' });
 
       form.resetFields();
       setIsModalOpen(false);
     } catch (error: unknown) {
-      setAlert({ type: 'error', title: 'Plase fill all required fields' });
-
       const formError = error as FormValidationError;
-      console.log('Validation failed', error);
+      setAlert({ type: 'error', title: formError.message });
 
       const firstField = formError.errorFields[0].name;
       if (firstField) form.scrollToField(firstField, { focus: true });
@@ -71,7 +73,7 @@ const TimelinePage = () => {
         </Space>
       </Flex>
 
-      <Timeline data={mockEventsData} />
+      <Timeline data={events} />
 
       <Modal
         title="Add / Edit Event"

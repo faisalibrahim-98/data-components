@@ -51,3 +51,10 @@ export const groupEventsByDay = (events: EventType[]): GroupedEventType[] => {
 export const isValidIndex = (index: number, max: number): boolean => {
   return index >= 0 && index <= max;
 };
+
+export const generateNextEventId = (lastItem: string): string => {
+  const lastId = lastItem.split('-')[1];
+  const newId = lastId + 1;
+
+  return `evt-${newId}`;
+};

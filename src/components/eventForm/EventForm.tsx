@@ -60,6 +60,10 @@ export default function EventForm({ form }: EventFormProps) {
       name: 'date',
       rules: [
         {
+          required: true,
+          message: 'Date is required'
+        },
+        {
           validator: async (_, value) => {
             if (!value) return;
             if (!isValidDate(value)) throw new Error('Please enter a valid date');
@@ -72,7 +76,12 @@ export default function EventForm({ form }: EventFormProps) {
     {
       label: 'Time',
       name: 'time',
-      rules: [],
+      rules: [
+        {
+          required: true,
+          message: 'Time is required'
+        }
+      ],
       type: 'input',
       inputType: 'time'
     },
