@@ -1,18 +1,22 @@
 import { Button, Flex, Space, Typography, Modal, Form, type AlertProps, Alert } from 'antd';
 import type { FormValidationError } from '@/interfaces/formInterfaces';
-import { generateNextEventId } from '@/utils/timelineUtilities';
 import type { EventType } from '@/interfaces/eventInterfaces';
+import { addEvent, updateEvent } from '@/store/event.slice';
+import { createNewEvent } from '@/utils/timelineUtilities';
 import EventForm from '@/components/eventForm/EventForm';
+import { useEventsData } from '@/hooks/useEventsData';
 import Timeline from '@/components/timeline/Timeline';
-import { mockEventsData } from '@/data/mockData';
+import { useAppDispatch } from '@/store/hooks';
 import '@/pages/TimelinePage.css';
 import { useState } from 'react';
 
 const { Title, Text } = Typography;
 
 const TimelinePage = () => {
+  const dispatch = useAppDispatch();
+  const { data: events, isLoading, isError } = useEventsData();
+
   const [selectedEvent, setSelectedEvent] = useState<EventType | undefined>();
-  const [events, setEvents] = useState<EventType[]>(mockEventsData);
   const [modalTile, setModalTitle] = useState<string>('Add Event');
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [alert, setAlert] = useState<AlertProps>();
@@ -21,6 +25,7 @@ const TimelinePage = () => {
   const handleAddEvent = (): void => {
     setModalTitle('Add Event');
     setSelectedEvent(undefined);
+    form.resetFields();
     setIsModalOpen(true);
   };
 
@@ -46,33 +51,27 @@ const TimelinePage = () => {
     setTimeout(() => setAlert(undefined), 3000);
   };
 
+  const addOrUpdateEvent = (values: EventType): void => {
+    if (selectedEvent) {
+      const updatedEvent: EventType = { ...selectedEvent, ...values };
+
+      dispatch(updateEvent(updatedEvent));
+      setAlert({ type: 'success', title: 'Event successfully updated' });
+    } else {
+      const lastItemId = events.at(-1)?.id ?? '';
+
+      const newEvent = createNewEvent(lastItemId, values);
+
+      dispatch(addEvent(newEvent));
+      setAlert({ type: 'success', title: 'Event successfully added' });
+    }
+  };
+
   const handleOk = async (): Promise<void> => {
     try {
       const values = await form.validateFields();
 
-      if (selectedEvent) {
-        setEvents((previousEvents) =>
-          previousEvents.map((event) =>
-            event.id === selectedEvent.id ? { ...event, ...values } : event
-          )
-        );
-        setAlert({ type: 'success', title: 'Event successfully updated' });
-      } else {
-        const lastItemID = mockEventsData.at(-1)?.id ?? '';
-
-        const newEvent = {
-          id: generateNextEventId(lastItemID),
-          title: values.title,
-          date: values.date ?? '',
-          time: values.time ?? '',
-          location: values.location ?? '',
-          description: values.description ?? ''
-        };
-
-        setEvents((prev) => [...prev, newEvent]);
-        setAlert({ type: 'success', title: 'Event successfully added' });
-      }
-
+      addOrUpdateEvent(values);
       handleCancel();
     } catch (error: unknown) {
       const formError = error as FormValidationError;
@@ -102,7 +101,7 @@ const TimelinePage = () => {
         </Space>
       </Flex>
 
-      <Timeline data={events} editEvent={handleEditEvent} />
+      {!isLoading && !isError ? <Timeline data={events} editEvent={handleEditEvent} /> : null}
 
       <Modal
         title={modalTile}

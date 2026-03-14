@@ -35,7 +35,7 @@ export const useEventsData = (): UseEventsDataResult => {
     };
 
     loadEvents();
-  }, [data, dispatch]);
+  }, [data.length, dispatch]);
 
   return {
     data,

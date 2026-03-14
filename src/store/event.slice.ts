@@ -1,12 +1,12 @@
+import type { EventType } from '@/interfaces/eventInterfaces';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { createSlice } from '@reduxjs/toolkit';
-import type { EventType } from '@/interfaces/eventInterfaces';
 
-interface StoreInitialState {
+interface InitialState {
   eventData: EventType[];
 }
 
-const initialState: StoreInitialState = {
+const initialState: InitialState = {
   eventData: []
 };
 
@@ -23,17 +23,9 @@ const eventSlice = createSlice({
     },
 
     updateEvent(state, action: PayloadAction<EventType>) {
-      const { id, title, description, date, time, location } = action.payload;
-      const matchedEvent = state.eventData.find((event) => event.id === id);
-      const updatedValues = {
-        title,
-        description,
-        date,
-        time,
-        location
-      };
-
-      if (matchedEvent) Object.assign(matchedEvent, updatedValues);
+      state.eventData = state.eventData.map((event) =>
+        event.id === action.payload.id ? action.payload : event
+      );
     },
 
     clearEventsData(state) {

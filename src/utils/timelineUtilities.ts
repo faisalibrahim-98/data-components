@@ -58,3 +58,12 @@ export const generateNextEventId = (lastItem: string): string => {
 
   return `evt-${newId}`;
 };
+
+export const createNewEvent = (lastItemId: string, values: EventType) => ({
+  id: generateNextEventId(lastItemId),
+  title: values.title,
+  date: values.date ?? '',
+  time: values.time ?? '',
+  location: values.location ?? '',
+  description: values.description ?? ''
+});
