@@ -8,8 +8,7 @@ import Text from 'antd/es/typography/Text';
 import { useState } from 'react';
 
 // To fix: If a column has sorted option selected and is removed then sorting stays. Remove it.
-// Think about dyanmaic objects.
-// Think about using a mock api to get data.
+// Make Events state common between grid and timelines.
 // Fix styling
 
 interface GridProps {

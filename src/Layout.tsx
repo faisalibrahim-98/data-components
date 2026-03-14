@@ -1,5 +1,6 @@
 import type { ItemType, MenuItemType } from 'antd/es/menu/interface';
 import { Layout as AntLayout, Menu } from 'antd';
+import { useLocation } from 'react-router-dom';
 import { NavLink } from 'react-router-dom';
 import '@/Layout.css';
 
@@ -15,13 +16,15 @@ interface LayoutProps {
  * @param {React.ReactNode} children - Child components which will be rendered inside this layout
  */
 const Layout = ({ children }: LayoutProps) => {
+  const location = useLocation();
+
   const navItems: ItemType<MenuItemType>[] = [
     {
-      key: 'grid-link',
+      key: '/grid',
       label: <NavLink to="/grid">Grid</NavLink>
     },
     {
-      key: 'timeline-link',
+      key: '/timeline',
       label: <NavLink to="/timeline">Timeline</NavLink>
     }
   ];
@@ -32,7 +35,7 @@ const Layout = ({ children }: LayoutProps) => {
         <Menu
           theme="dark"
           mode="horizontal"
-          defaultSelectedKeys={['grid-link']}
+          defaultSelectedKeys={[`${location.pathname}`]}
           items={navItems}
           className="layout-menu"
         />

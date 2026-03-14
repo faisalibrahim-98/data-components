@@ -11,20 +11,20 @@ import { useState } from 'react';
 const { Title, Text } = Typography;
 
 const TimelinePage = () => {
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [events, setEvents] = useState<EventType[]>(mockEventsData);
   const [selectedEvent, setSelectedEvent] = useState<EventType | undefined>();
+  const [events, setEvents] = useState<EventType[]>(mockEventsData);
+  const [modalTile, setModalTitle] = useState<string>('Add Event');
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [alert, setAlert] = useState<AlertProps>();
   const [form] = Form.useForm<EventType>();
-  const [modalTile, setModalTitle] = useState<string>('Add Event');
 
-  const handleAddEvent = () => {
+  const handleAddEvent = (): void => {
     setModalTitle('Add Event');
     setSelectedEvent(undefined);
     setIsModalOpen(true);
   };
 
-  const handleEditEvent = (event: EventType) => {
+  const handleEditEvent = (event: EventType): void => {
     setModalTitle('Edit Event');
     setSelectedEvent(event);
 
@@ -53,12 +53,7 @@ const TimelinePage = () => {
       if (selectedEvent) {
         setEvents((previousEvents) =>
           previousEvents.map((event) =>
-            event.id === selectedEvent.id
-              ? {
-                  ...event,
-                  ...values
-                }
-              : event
+            event.id === selectedEvent.id ? { ...event, ...values } : event
           )
         );
         setAlert({ type: 'success', title: 'Event successfully updated' });
