@@ -1,7 +1,7 @@
 import type { Rule } from 'antd/es/form';
 
 export interface EventType {
-  id?: string;
+  id: string;
   title: string;
   description: string;
   date: string;

@@ -1,10 +1,10 @@
 import { Button, Checkbox, Dropdown, type TableColumnsType } from 'antd';
-import type { Product } from '@/interfaces/gridInterfaces';
+import type { EventType } from '@/interfaces/eventInterfaces';
 import type { Dispatch, SetStateAction } from 'react';
 import { DownOutlined } from '@ant-design/icons';
 
 interface GridColumnSelectProps {
-  columns: TableColumnsType<Product>;
+  columns: TableColumnsType<EventType>;
   hiddenColumns: string[];
   setHiddenColumns: Dispatch<SetStateAction<string[]>>;
 }

@@ -2,8 +2,8 @@ import { getColumnSearchProps } from '@/components/grid/GridColumnFilters';
 import GridColumnSelect from '@/components/grid/GridColumnSelect';
 import GridHeaderTitle from '@/components/grid/GridHeaderTitle';
 import { Space, Table, type TablePaginationConfig } from 'antd';
-import { numberSorter, stringSorter } from '@/utils/utilities';
-import type { Product } from '@/interfaces/gridInterfaces';
+import type { EventType } from '@/interfaces/eventInterfaces';
+import { capitalize, stringSorter } from '@/utils/gridUtilities';
 import Text from 'antd/es/typography/Text';
 import { useState } from 'react';
 
@@ -13,32 +13,24 @@ import { useState } from 'react';
 // Fix styling
 
 interface GridProps {
-  data: Product[];
+  data: EventType[];
   isLoading: boolean;
 }
 
-const createColumnConfig = (hiddenColumns: string[]) => {
-  const columnDefinitions = [
-    { key: 'id', label: 'Id', type: 'number' },
-    { key: 'productName', label: 'Product Name', type: 'string' },
-    { key: 'description', label: 'Description', type: 'string' },
-    { key: 'category', label: 'Category', type: 'string' },
-    { key: 'price', label: 'Price', type: 'number' },
-    { key: 'stock', label: 'Stock', type: 'number' },
-    { key: 'manufacturer', label: 'Manufacturer', type: 'string' },
-    { key: 'sku', label: 'Sku', type: 'number' }
-  ];
+const createColumnConfig = (data: EventType[], hiddenColumns: string[]) => {
+  if (!data.length) return [];
 
-  return columnDefinitions.map((col) => {
-    const key = col.key as keyof Product;
+  const dataObjectKeys = Object.keys(data[0]);
+
+  return dataObjectKeys.map((key) => {
     return {
-      title: <GridHeaderTitle value={col.label} />,
-      dataIndex: col.key,
-      key: col.key,
-      hidden: hiddenColumns.includes(col.key),
+      title: <GridHeaderTitle value={capitalize(key)} />,
+      dataIndex: key,
+      key,
+      hidden: hiddenColumns.includes(key),
       showSorterTooltip: false,
-      sorter: col.type === 'number' ? numberSorter(key) : stringSorter(key),
-      ...getColumnSearchProps(key)
+      sorter: stringSorter(key as keyof EventType),
+      ...getColumnSearchProps(key as keyof EventType)
     };
   });
 };
@@ -52,7 +44,7 @@ const Grid = ({ data, isLoading }: GridProps) => {
     pageSizeOptions: [10, 20, 30]
   });
 
-  const columns = createColumnConfig(hiddenColumns);
+  const columns = createColumnConfig(data, hiddenColumns);
 
   return (
     <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
@@ -66,7 +58,7 @@ const Grid = ({ data, isLoading }: GridProps) => {
         />
       </Space>
 
-      <Table<Product>
+      <Table<EventType>
         rowKey={(record) => record.id}
         columns={columns}
         dataSource={data}
