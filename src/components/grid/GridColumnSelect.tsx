@@ -1,33 +1,36 @@
-import { Button, Checkbox, Dropdown, type TableColumnsType } from 'antd';
+import { Button, Checkbox, Dropdown, type CheckboxChangeEvent, type TableColumnsType } from 'antd';
 import type { EventType } from '@/interfaces/eventInterfaces';
-import type { Dispatch, SetStateAction } from 'react';
 import { DownOutlined } from '@ant-design/icons';
 
 interface GridColumnSelectProps {
   columns: TableColumnsType<EventType>;
   hiddenColumns: string[];
-  setHiddenColumns: Dispatch<SetStateAction<string[]>>;
+  handleHiddenColumnsChange: (newHiddenColumns: string[]) => void;
 }
 
-const GridColumnSelect = ({ columns, hiddenColumns, setHiddenColumns }: GridColumnSelectProps) => {
+const GridColumnSelect = ({
+  columns,
+  hiddenColumns,
+  handleHiddenColumnsChange
+}: GridColumnSelectProps) => {
   const columnMenuItems = columns.map((columnObj) => {
     const columnKey = columnObj.key?.toString() ?? '';
     const title = (columnObj.title as React.JSX.Element).props.value.toString();
 
+    const onClickCheckBox = (event: CheckboxChangeEvent): void => {
+      const checked = event.target.checked;
+
+      const newHiddenColumns = checked
+        ? hiddenColumns.filter((hiddenColumnKey) => hiddenColumnKey !== columnKey)
+        : [...hiddenColumns, columnKey];
+
+      handleHiddenColumnsChange(newHiddenColumns);
+    };
+
     return {
       key: columnKey,
       label: (
-        <Checkbox
-          checked={!hiddenColumns.includes(columnKey)}
-          onChange={(event) => {
-            const checked = event.target.checked;
-
-            setHiddenColumns((previous) =>
-              checked
-                ? previous.filter((columnKey) => columnKey !== columnKey)
-                : [...previous, columnKey]
-            );
-          }}>
+        <Checkbox checked={!hiddenColumns.includes(columnKey)} onChange={onClickCheckBox}>
           {title}
         </Checkbox>
       )
