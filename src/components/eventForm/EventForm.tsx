@@ -8,7 +8,19 @@ interface EventFormProps {
   form: FormInstance<EventType>;
   isSubmitted: boolean;
 }
-export default function EventForm({ form, isSubmitted }: EventFormProps) {
+
+/**
+ * Renders the event form used for creating or editing an event.
+ *
+ * Displays a success result after submission, otherwise renders
+ * a vertically aligned Ant Design form built from field config.
+ *
+ * @param props - The component props.
+ * @param props.form - Ant Design form instance for managing event form state.
+ * @param props.isSubmitted - Whether the form has been submitted successfully.
+ * @returns The event form or a success result view.
+ */
+const EventForm = ({ form, isSubmitted }: EventFormProps) => {
   /**
    * Configuration describing how each form field should render.
    * This allows fields to be defined declaratively rather than
@@ -117,4 +129,5 @@ export default function EventForm({ form, isSubmitted }: EventFormProps) {
       ))}
     </Form>
   );
-}
+};
+export default EventForm;

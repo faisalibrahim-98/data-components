@@ -10,6 +10,17 @@ interface TimelineProps {
   editEvent: (event: EventType) => void;
 }
 
+/**
+ * Renders events grouped by day in a keyboard-navigable timeline layout.
+ *
+ * Supports moving focus between groups and items with arrow keys and
+ * allows editing individual events from the timeline.
+ *
+ * @param props - The component props.
+ * @param props.data - Event records displayed in the timeline.
+ * @param props.editEvent - Callback triggered when an event edit is requested.
+ * @returns The grouped timeline UI.
+ */
 const Timeline = ({ data, editEvent }: TimelineProps) => {
   const groupedEvents = useMemo(() => groupEventsByDay(data), [data]);
 
@@ -22,16 +33,26 @@ const Timeline = ({ data, editEvent }: TimelineProps) => {
     itemRefs.current[focusedGroupIndex]?.[focusedItemIndex]?.focus();
   }, [focusedGroupIndex, focusedItemIndex]);
 
+  /**
+   * Sets the currently focused timeline group and item index.
+   */
   const setFocus = (groupIndex: number, itemIndex: number): void => {
     setFocusedGroupIndex(groupIndex);
     setFocusedItemIndex(itemIndex);
   };
 
+  /**
+   * Clears the current timeline focus state.
+   */
   const clearFocus = (): void => {
     setFocusedGroupIndex(-1);
     setFocusedItemIndex(-1);
   };
 
+  /**
+   * Moves focus horizontally to another event group while preserving the
+   * current item index where possible.
+   */
   const moveToGroup = (nextGroupIndex: number): void => {
     if (!groupedEvents.length) return;
 
@@ -49,6 +70,9 @@ const Timeline = ({ data, editEvent }: TimelineProps) => {
     setFocus(nextGroupIndex, nextItemIndex);
   };
 
+  /**
+   * Moves focus vertically to another item within the current group.
+   */
   const moveToItem = (nextItemIndex: number): void => {
     const currentGroup = groupedEvents[focusedGroupIndex];
     if (!currentGroup) return;
@@ -60,6 +84,9 @@ const Timeline = ({ data, editEvent }: TimelineProps) => {
     setFocusedItemIndex(nextItemIndex);
   };
 
+  /**
+   * Stores button element refs so focus can be moved programmatically.
+   */
   const setItemRef = (
     element: HTMLButtonElement | null,
     groupIndex: number,
@@ -70,6 +97,15 @@ const Timeline = ({ data, editEvent }: TimelineProps) => {
     itemRefs.current[groupIndex][itemIndex] = element;
   };
 
+  /**
+   * Handles keyboard navigation between timeline groups and items.
+   *
+   * Supported keys:
+   * - ArrowLeft: previous group
+   * - ArrowRight: next group
+   * - ArrowUp: previous item
+   * - ArrowDown: next item
+   */
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>): void => {
     switch (event.key) {
       case 'ArrowLeft':

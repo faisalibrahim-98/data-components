@@ -10,6 +10,15 @@ interface UseEventsDataResult {
   isError: boolean;
 }
 
+/**
+ * Loads and returns event data from the store, populating it with mock data
+ * when no events are available.
+ *
+ * Exposes loading and error state for consumers while keeping the data-loading
+ * logic encapsulated inside a reusable hook.
+ *
+ * @returns The current event data along with loading and error state.
+ */
 export const useEventsData = (): UseEventsDataResult => {
   const data = useAppSelector((state) => state.events.eventData);
   const dispatch = useAppDispatch();

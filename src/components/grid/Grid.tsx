@@ -13,6 +13,18 @@ interface GridProps {
   isLoading: boolean;
 }
 
+/**
+ * Creates the table column configuration from the event data shape and current grid state.
+ *
+ * Applies column visibility, filtering, and sorting settings for each key
+ * found on the first data item.
+ *
+ * @param data - The grid row data.
+ * @param hiddenColumns - Column keys currently hidden by the user.
+ * @param filteredInfo - Active filter state keyed by column name.
+ * @param sortedInfo - Active sorter state for the table.
+ * @returns The generated Ant Design column configuration array.
+ */
 const createColumnConfig = (
   data: EventType[],
   hiddenColumns: string[],
@@ -36,6 +48,15 @@ const createColumnConfig = (
   }));
 };
 
+/**
+ * Renders the event data grid with sorting, filtering, pagination,
+ * and column visibility controls.
+ *
+ * @param props - The component props.
+ * @param props.data - Event records displayed in the table.
+ * @param props.isLoading - Whether the table is in a loading state.
+ * @returns The configured grid component.
+ */
 const Grid = ({ data, isLoading }: GridProps) => {
   const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -43,6 +64,14 @@ const Grid = ({ data, isLoading }: GridProps) => {
   const [filteredInfo, setFilteredInfo] = useState<Record<string, FilterValue | null>>({});
   const [sortedInfo, setSortedInfo] = useState<SorterResult<EventType>>({});
 
+  /**
+   * Handles table pagination, filtering, and sorting changes emitted by Ant Design.
+   *
+   * @param paginationConfig - Updated pagination state from the table.
+   * @param filters - Active filter values keyed by column.
+   * @param sorter - Current sorter state from the table.
+   * @returns Nothing.
+   */
   const handleTableChange = (
     paginationConfig: TablePaginationConfig,
     filters: Record<string, FilterValue | null>,
@@ -51,11 +80,18 @@ const Grid = ({ data, isLoading }: GridProps) => {
     setFilteredInfo(filters);
 
     if (!Array.isArray(sorter)) setSortedInfo(sorter);
-    
+
     setCurrentPage(paginationConfig.current ?? 1);
     setPageSize(paginationConfig.pageSize ?? 10);
   };
 
+  /**
+   * Updates which columns are hidden and resets table state that may no longer
+   * be valid after the visible column set changes.
+   *
+   * @param newHiddenColumns - The updated list of hidden column keys.
+   * @returns Nothing.
+   */
   const handleHiddenColumnsChange = (newHiddenColumns: string[]): void => {
     setHiddenColumns(newHiddenColumns);
     setFilteredInfo({});

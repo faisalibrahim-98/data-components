@@ -11,6 +11,15 @@ import Title from 'antd/es/typography/Title';
 import '@/pages/TimelinePage.css';
 import { useState } from 'react';
 
+/**
+ * Page component displaying events in a timeline view with the ability
+ * to create and edit events via a modal form.
+ *
+ * Integrates the timeline UI with the global event store and manages
+ * modal state, form validation, and event updates.
+ *
+ * @returns The timeline page layout.
+ */
 const TimelinePage = () => {
   const dispatch = useAppDispatch();
   const { data: events, isLoading, isError } = useEventsData();
@@ -21,6 +30,9 @@ const TimelinePage = () => {
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [form] = Form.useForm<EventType>();
 
+  /**
+   * Opens the modal in "Add Event" mode and resets the form state.
+   */
   const handleAddEvent = (): void => {
     setModalTitle('Add Event');
     setSelectedEvent(undefined);
@@ -28,6 +40,10 @@ const TimelinePage = () => {
     setIsModalOpen(true);
   };
 
+  /**
+   * Opens the modal in "Edit Event" mode and pre-fills the form
+   * with the selected event data.
+   */
   const handleEditEvent = (event: EventType): void => {
     setModalTitle('Edit Event');
     setSelectedEvent(event);
@@ -43,6 +59,9 @@ const TimelinePage = () => {
     setIsModalOpen(true);
   };
 
+  /**
+   * Closes the modal and resets the form and submission state.
+   */
   const handleCancel = (): void => {
     form.resetFields();
     setSelectedEvent(undefined);
@@ -50,6 +69,10 @@ const TimelinePage = () => {
     setIsSubmitted(false);
   };
 
+  /**
+   * Dispatches either an add or update action depending on whether
+   * an event is currently selected for editing.
+   */
   const addOrUpdateEvent = (values: EventType): void => {
     if (selectedEvent) {
       const updatedEvent: EventType = { ...selectedEvent, ...values };
@@ -61,6 +84,12 @@ const TimelinePage = () => {
     }
   };
 
+  /**
+   * Handles modal confirmation by validating the form and either
+   * adding or updating an event.
+   *
+   * If validation fails, the first invalid field is focused.
+   */
   const handleOk = async (): Promise<void> => {
     try {
       const values = await form.validateFields();

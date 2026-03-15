@@ -10,6 +10,11 @@ const initialState: InitialState = {
   eventData: []
 };
 
+/**
+ * Redux slice responsible for managing event data in the global store.
+ *
+ * Provides reducers for storing, adding, updating, and clearing events.
+ */
 const eventSlice = createSlice({
   name: 'event',
   initialState,

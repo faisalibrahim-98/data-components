@@ -1,5 +1,11 @@
 import type { EventType, GroupedEventType } from '@/interfaces/eventInterfaces';
 
+/**
+ * Formats a date string into a readable day label.
+ *
+ * @param dateString - The ISO date string.
+ * @returns A formatted label such as "Monday, 1 January 2025".
+ */
 export const formatDayLabel = (dateString: string): string => {
   const date = new Date(dateString);
   return new Intl.DateTimeFormat('en-GB', {
@@ -10,6 +16,12 @@ export const formatDayLabel = (dateString: string): string => {
   }).format(date);
 };
 
+/**
+ * Sorts events chronologically by combining their date and time values.
+ *
+ * @param events - The list of events to sort.
+ * @returns A new array of events sorted by date and time.
+ */
 export const sortEvents = (events: EventType[]): EventType[] => {
   const eventsCopy = [...events];
 
@@ -22,6 +34,12 @@ export const sortEvents = (events: EventType[]): EventType[] => {
   return eventsCopy.sort(sortFunction);
 };
 
+/**
+ * Groups events by day and sorts both the groups and the events within them.
+ *
+ * @param events - The list of events to group.
+ * @returns An array of grouped events ordered by day.
+ */
 export const groupEventsByDay = (events: EventType[]): GroupedEventType[] => {
   const grouped = new Map<string, EventType[]>();
 
@@ -48,10 +66,23 @@ export const groupEventsByDay = (events: EventType[]): GroupedEventType[] => {
   return groupedArrayCopy.sort(sortFunction).map(mapperFunction);
 };
 
+/**
+ * Checks whether a numeric index is within a valid range.
+ *
+ * @param index - The index to validate.
+ * @param max - The maximum allowed index.
+ * @returns `true` if the index is within range.
+ */
 export const isValidIndex = (index: number, max: number): boolean => {
   return index >= 0 && index <= max;
 };
 
+/**
+ * Generates the next sequential event id based on the last id.
+ *
+ * @param lastItem - The last event id in the sequence.
+ * @returns A new event id.
+ */
 export const generateNextEventId = (lastItem: string): string => {
   const lastId = lastItem.split('-')[1];
   const newId = Number(lastId) + 1;
@@ -59,6 +90,13 @@ export const generateNextEventId = (lastItem: string): string => {
   return `evt-${newId}`;
 };
 
+/**
+ * Creates a new event object using form values and a generated id.
+ *
+ * @param lastItemId - The last event id used for generating the next id.
+ * @param values - The form values used to populate the event.
+ * @returns A new event object.
+ */
 export const createNewEvent = (lastItemId: string, values: EventType) => ({
   id: generateNextEventId(lastItemId),
   title: values.title,
