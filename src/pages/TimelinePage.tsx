@@ -1,4 +1,3 @@
-import { Button, Modal, Form, type AlertProps, Alert, Card } from 'antd';
 import type { FormValidationError } from '@/interfaces/formInterfaces';
 import type { EventType } from '@/interfaces/eventInterfaces';
 import { addEvent, updateEvent } from '@/store/event.slice';
@@ -6,6 +5,7 @@ import { createNewEvent } from '@/utils/timelineUtilities';
 import EventForm from '@/components/eventForm/EventForm';
 import { useEventsData } from '@/hooks/useEventsData';
 import Timeline from '@/components/timeline/Timeline';
+import { Button, Modal, Form, Card } from 'antd';
 import { useAppDispatch } from '@/store/hooks';
 import Title from 'antd/es/typography/Title';
 import '@/pages/TimelinePage.css';
@@ -18,7 +18,7 @@ const TimelinePage = () => {
   const [selectedEvent, setSelectedEvent] = useState<EventType | undefined>();
   const [modalTile, setModalTitle] = useState<string>('Add Event');
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [alert, setAlert] = useState<AlertProps>();
+  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [form] = Form.useForm<EventType>();
 
   const handleAddEvent = (): void => {
@@ -47,22 +47,17 @@ const TimelinePage = () => {
     form.resetFields();
     setSelectedEvent(undefined);
     setIsModalOpen(false);
-    setTimeout(() => setAlert(undefined), 3000);
+    setIsSubmitted(false);
   };
 
   const addOrUpdateEvent = (values: EventType): void => {
     if (selectedEvent) {
       const updatedEvent: EventType = { ...selectedEvent, ...values };
-
       dispatch(updateEvent(updatedEvent));
-      setAlert({ type: 'success', title: 'Event successfully updated' });
     } else {
       const lastItemId = events.at(-1)?.id ?? '';
-
       const newEvent = createNewEvent(lastItemId, values);
-
       dispatch(addEvent(newEvent));
-      setAlert({ type: 'success', title: 'Event successfully added' });
     }
   };
 
@@ -71,7 +66,9 @@ const TimelinePage = () => {
       const values = await form.validateFields();
 
       addOrUpdateEvent(values);
-      handleCancel();
+      setIsSubmitted(true);
+      form.resetFields();
+      setSelectedEvent(undefined);
     } catch (error: unknown) {
       const formError = error as FormValidationError;
 
@@ -94,15 +91,13 @@ const TimelinePage = () => {
         {!isLoading && !isError ? <Timeline data={events} editEvent={handleEditEvent} /> : null}
       </Card>
 
-      {alert ? <Alert className="tp-alert" type={alert.type} title={alert.title} showIcon /> : null}
-
       <Modal
         title={modalTile}
-        closable={{ 'aria-label': 'Custom Close Button' }}
         open={isModalOpen}
         onOk={handleOk}
-        onCancel={handleCancel}>
-        <EventForm form={form} />
+        onCancel={handleCancel}
+        okButtonProps={{ disabled: isSubmitted }}>
+        <EventForm form={form} isSubmitted={isSubmitted} />
       </Modal>
     </div>
   );

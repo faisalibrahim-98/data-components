@@ -1,44 +1,18 @@
 import type { EventType, FieldConfig } from '@/interfaces/eventInterfaces';
-import { Form, Input, type FormInstance } from 'antd';
+import { Form, Input, Result, type FormInstance } from 'antd';
 import { isValidDate } from '@/utils/formUtilities';
-
-const { Item: FormItem } = Form;
-const { TextArea } = Input;
+import TextArea from 'antd/es/input/TextArea';
+import FormItem from 'antd/es/form/FormItem';
 
 interface EventFormProps {
   form: FormInstance<EventType>;
+  isSubmitted: boolean;
 }
-
-/**
- * EventForm
- *
- * Renders a reusable event form using Ant Design's Form component.
- * The form fields are generated dynamically from a configuration array (`fields`),
- * allowing the form structure to remain declarative and easy to maintain.
- *
- * Supported field types:
- * - Text inputs (e.g., title, location)
- * - Date input
- * - Time input
- * - Textarea (description)
- *
- * Validation rules are defined per field using Ant Design Form rules.
- * A custom validator is applied to the `date` field to ensure the value
- * passes the `isValidDate` utility check.
- *
- * The form instance is provided by the parent component so that submission,
- * validation, and state management (e.g., inside a modal) can be controlled externally.
- *
- * @component
- *
- * @param {EventFormProps} props - Component props
- * @param {FormInstance<EventType>} props.form - Ant Design form instance used to control the form state and validation
- */
-export default function EventForm({ form }: EventFormProps) {
+export default function EventForm({ form, isSubmitted }: EventFormProps) {
   /**
    * Configuration describing how each form field should render.
    * This allows fields to be defined declaratively rather than
-   * writing repetitive Form.Item blocks.
+   * writing repetitive FormItem blocks.
    */
   const fields: FieldConfig[] = [
     {
@@ -113,6 +87,10 @@ export default function EventForm({ form }: EventFormProps) {
       rows: 6
     }
   ];
+
+  if (isSubmitted) {
+    return <Result status="success" title="Action Successfull" />;
+  }
 
   return (
     <Form form={form} layout="vertical" requiredMark>

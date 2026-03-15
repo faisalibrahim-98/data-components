@@ -1,8 +1,8 @@
 import { formatDayLabel, groupEventsByDay, isValidIndex } from '@/utils/timelineUtilities';
 import TimelineEventItem from '@/components/timeline/TimelineEventItem';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import type { EventType } from '@/interfaces/eventInterfaces';
 import { Card, Col, Row, Timeline as TimelineAnt } from 'antd';
+import type { EventType } from '@/interfaces/eventInterfaces';
 import '@/components/timeline/Timeline.css';
 
 interface TimelineProps {
@@ -18,16 +18,6 @@ const Timeline = ({ data, editEvent }: TimelineProps) => {
 
   const itemRefs = useRef<(HTMLButtonElement | null)[][]>([]);
 
-  const currentGroup = groupedEvents[focusedGroupIndex];
-  const currentItem = currentGroup?.events[focusedItemIndex];
-
-  const announcement =
-    currentGroup && currentItem
-      ? `${formatDayLabel(currentGroup.day)}. Event ${focusedItemIndex + 1} of ${
-          currentGroup.events.length
-        }. ${currentItem.time}, ${currentItem.title}, ${currentItem.location}.`
-      : '';
-
   useEffect(() => {
     itemRefs.current[focusedGroupIndex]?.[focusedItemIndex]?.focus();
   }, [focusedGroupIndex, focusedItemIndex]);
@@ -35,6 +25,11 @@ const Timeline = ({ data, editEvent }: TimelineProps) => {
   const setFocus = (groupIndex: number, itemIndex: number): void => {
     setFocusedGroupIndex(groupIndex);
     setFocusedItemIndex(itemIndex);
+  };
+
+  const clearFocus = (): void => {
+    setFocusedGroupIndex(-1);
+    setFocusedItemIndex(-1);
   };
 
   const moveToGroup = (nextGroupIndex: number): void => {
@@ -55,6 +50,7 @@ const Timeline = ({ data, editEvent }: TimelineProps) => {
   };
 
   const moveToItem = (nextItemIndex: number): void => {
+    const currentGroup = groupedEvents[focusedGroupIndex];
     if (!currentGroup) return;
 
     const maxItemIndex = currentGroup.events.length - 1;
@@ -98,42 +94,35 @@ const Timeline = ({ data, editEvent }: TimelineProps) => {
   };
 
   return (
-    <section className="t-wrapper" aria-labelledby="timeline-heading">
-      <div className="t-sr-only" aria-live="polite" aria-atomic="true">
-        {announcement}
-      </div>
-
+    <div className="t-wrapper">
       <Row gutter={[16, 16]}>
         {groupedEvents.map((group, groupIndex) => (
           <Col xs={24} md={12} lg={8} key={group.day}>
             <Card
               className="t-card"
               title={formatDayLabel(group.day)}
-              aria-label={`Events for ${formatDayLabel(group.day)}`}>
+              aria-label={`Events for ${formatDayLabel(group.day)}`}
+              tabIndex={0}>
               <TimelineAnt
-                items={group.events.map((event, itemIndex) => {
-                  const isFocused =
-                    focusedGroupIndex === groupIndex && focusedItemIndex === itemIndex;
-
-                  return {
-                    content: (
-                      <TimelineEventItem
-                        event={event}
-                        isFocused={isFocused}
-                        onFocus={() => setFocus(groupIndex, itemIndex)}
-                        onKeyDown={handleKeyDown}
-                        setRef={(element) => setItemRef(element, groupIndex, itemIndex)}
-                        onEdit={editEvent}
-                      />
-                    )
-                  };
-                })}
+                items={group.events.map((event, itemIndex) => ({
+                  content: (
+                    <TimelineEventItem
+                      event={event}
+                      isFocused={focusedGroupIndex === groupIndex && focusedItemIndex === itemIndex}
+                      onBlur={clearFocus}
+                      onFocus={() => setFocus(groupIndex, itemIndex)}
+                      onKeyDown={handleKeyDown}
+                      setRef={(element) => setItemRef(element, groupIndex, itemIndex)}
+                      onEdit={editEvent}
+                    />
+                  )
+                }))}
               />
             </Card>
           </Col>
         ))}
       </Row>
-    </section>
+    </div>
   );
 };
 

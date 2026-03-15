@@ -1,4 +1,4 @@
-.t-event-button {
+.tei-event-button {
   width: 100%;
   padding: 12px;
   text-align: left;
@@ -9,21 +9,18 @@
   outline: none;
 }
 
-.t-event-button-active {
-  border-color: #1677ff;
+.tei-event-button:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 1px;
 }
 
-.t-event-button:focus-visible {
-  border-color: #1677ff;
-}
-
-.t-event-content {
+.tei-event-content {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.t-event-description {
+.tei-event-description {
   margin-bottom: 0;
 }
 
@@ -33,7 +30,8 @@
   right: 8px;
   padding: 4px;
   border-radius: 4px;
-  &:hover {
-    background-color: #eeeeee;
-  }
+}
+
+.tei-edit:hover {
+  background-color: #eeeeee;
 }

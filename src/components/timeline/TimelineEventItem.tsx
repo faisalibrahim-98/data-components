@@ -1,8 +1,9 @@
 import type { EventType } from '@/interfaces/eventInterfaces';
+import { formatDayLabel } from '@/utils/timelineUtilities';
 import '@/components/timeline/TimelineEventItem.css';
 import { EditOutlined } from '@ant-design/icons';
+import { type KeyboardEvent } from 'react';
 import { Typography } from 'antd';
-import React from 'react';
 
 const { Text, Paragraph } = Typography;
 
@@ -10,7 +11,8 @@ interface TimelineEventItemProps {
   event: EventType;
   isFocused: boolean;
   onFocus: () => void;
-  onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
+  onBlur: () => void;
+  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
   setRef: (element: HTMLButtonElement | null) => void;
   onEdit: (event: EventType) => void;
 }
@@ -19,6 +21,7 @@ const TimelineEventItem = ({
   event,
   isFocused,
   onFocus,
+  onBlur,
   onKeyDown,
   setRef,
   onEdit
@@ -29,9 +32,10 @@ const TimelineEventItem = ({
       type="button"
       onKeyDown={onKeyDown}
       onFocus={onFocus}
-      className={`t-event-button ${isFocused ? 't-event-button-active' : ''}`}
+      onBlur={onBlur}
+      className="tei-event-button"
       aria-current={isFocused ? 'true' : undefined}
-      aria-label={`${event.time}, ${event.title}, ${event.location}`}>
+      aria-label={`${formatDayLabel(event.date) + ', '}${event.time}, ${event.title}, ${event.location}`}>
       <EditOutlined
         className="tei-edit"
         onClick={(eventObject) => {
@@ -39,11 +43,11 @@ const TimelineEventItem = ({
           onEdit(event);
         }}
       />
-      <div className="t-event-content">
+      <div className="tei-event-content">
         <Text strong>{event.time}</Text>
         <Text strong>{event.title}</Text>
         <Text type="secondary">{event.location}</Text>
-        <Paragraph className="t-event-description">{event.description}</Paragraph>
+        <Paragraph className="tei-event-description">{event.description}</Paragraph>
       </div>
     </button>
   );
